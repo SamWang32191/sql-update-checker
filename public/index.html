@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SQL UPDATE 檢查器</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      color: #e4e4e4;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #4fc3f7;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #888;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #4fc3f7;
+      font-weight: 500;
+    }
+
+    textarea {
+      width: 100%;
+      height: 300px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      color: #e4e4e4;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 14px;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #4fc3f7;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+      color: #1a1a2e;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(79, 195, 247, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4e4e4;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .file-label:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    #result {
+      display: none;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .status-badge {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .status-pass {
+      background: rgba(76, 175, 80, 0.2);
+      color: #81c784;
+      border: 1px solid rgba(76, 175, 80, 0.4);
+    }
+
+    .status-fail {
+      background: rgba(244, 67, 54, 0.2);
+      color: #e57373;
+      border: 1px solid rgba(244, 67, 54, 0.4);
+    }
+
+    .violation-list {
+      list-style: none;
+    }
+
+    .violation-item {
+      background: rgba(244, 67, 54, 0.1);
+      border-left: 4px solid #f44336;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .violation-line {
+      color: #ffab91;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .violation-sql {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 13px;
+      color: #e4e4e4;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 4px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(79, 195, 247, 0.2);
+      border-top-color: #4fc3f7;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .error-msg {
+      background: rgba(244, 67, 54, 0.1);
+      border: 1px solid rgba(244, 67, 54, 0.3);
+      color: #e57373;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🔍 SQL UPDATE 檢查器</h1>
+    <p class="subtitle">檢查 UPDATE 語句是否有 WHERE 子句，防止全表更新</p>
+
+    <div class="card">
+      <label for="sql-input">輸入 SQL 語句：</label>
+      <textarea id="sql-input" placeholder="-- 在此貼上你的 SQL 語句
+-- 例如：
+UPDATE users SET status = 'active';  -- 這會被標記為危險！
+UPDATE users SET status = 'active' WHERE id = 1;  -- 這是安全的"></textarea>
+
+      <div class="btn-group">
+        <button class="btn-primary" onclick="checkSQL()">🔍 檢查 SQL</button>
+        <label class="file-label">
+          <input type="file" class="file-input" id="file-input" accept=".sql" onchange="loadFile(event)">
+          📁 上傳 .sql 檔案
+        </label>
+        <button class="btn-secondary" onclick="clearAll()">清除</button>
+      </div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>正在分析 SQL...</p>
+    </div>
+
+    <div class="card" id="result">
+      <div class="result-header">
+        <h2>檢查結果</h2>
+        <span class="status-badge" id="status-badge"></span>
+      </div>
+      <div id="result-content"></div>
+    </div>
+  </div>
+
+  <script>
+    async function checkSQL() {
+      const sql = document.getElementById('sql-input').value.trim();
+
+      if (!sql) {
+        alert('請輸入 SQL 語句');
+        return;
+      }
+
+      const loading = document.getElementById('loading');
+      const result = document.getElementById('result');
+
+      loading.style.display = 'block';
+      result.style.display = 'none';
+
+      try {
+        const response = await fetch('/api/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sql, filename: 'input.sql' })
+        });
+
+        const data = await response.json();
+        displayResult(data);
+      } catch (error) {
+        displayError(error.message);
+      } finally {
+        loading.style.display = 'none';
+      }
+    }
+
+    function displayResult(data) {
+      const result = document.getElementById('result');
+      const badge = document.getElementById('status-badge');
+      const content = document.getElementById('result-content');
+
+      result.style.display = 'block';
+
+      if (data.error) {
+        badge.className = 'status-badge status-fail';
+        badge.textContent = '❌ 錯誤';
+        content.innerHTML = `<div class="error-msg">${data.message || data.error}</div>`;
+        return;
+      }
+
+      if (data.passed) {
+        badge.className = 'status-badge status-pass';
+        badge.textContent = '✅ 通過';
+        content.innerHTML = '<p style="color: #81c784;">🎉 太棒了！所有 UPDATE 語句都有 WHERE 子句。</p>';
+      } else {
+        badge.className = 'status-badge status-fail';
+        badge.textContent = `⚠️ 發現 ${data.violations.length} 個問題`;
+
+        let html = '<ul class="violation-list">';
+        for (const v of data.violations) {
+          html += `
+            <li class="violation-item">
+              <div class="violation-line">第 ${v.line} 行</div>
+              <div class="violation-sql">${escapeHtml(v.sql)}</div>
+            </li>
+          `;
+        }
+        html += '</ul>';
+        content.innerHTML = html;
+      }
+    }
+
+    function displayError(message) {
+      const result = document.getElementById('result');
+      const badge = document.getElementById('status-badge');
+      const content = document.getElementById('result-content');
+
+      result.style.display = 'block';
+      badge.className = 'status-badge status-fail';
+      badge.textContent = '❌ 錯誤';
+      content.innerHTML = `<div class="error-msg">${message}</div>`;
+    }
+
+    function loadFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('sql-input').value = e.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAll() {
+      document.getElementById('sql-input').value = '';
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('file-input').value = '';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+
+</html>
