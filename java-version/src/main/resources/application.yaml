@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: @project.artifactId@
+    version: @project.version@
+  threads:
+    virtual:
+      enabled: true
+logging:
+  level:
+    app: info
+    kapok: info
+    root: info
+  group:
+    app: tw.com.softleader.sqlchecker
